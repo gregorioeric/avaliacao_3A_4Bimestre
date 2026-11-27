@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastro de Clientes</title>
+    <!-- Aplica o tema salvo antes de renderizar (evita "piscar" o tema errado) -->
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") || "dark";
+    </script>
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
+  <body>
+    <!-- ===================== CABEÇALHO / NAVEGAÇÃO ===================== -->
+    <header class="header">
+      <div class="container header__content">
+        <h1 class="header__logo">Clientes</h1>
+        <div class="header__right">
+          <nav class="nav">
+            <a href="#clientes" class="nav__link" data-view="clientes"
+              >Ver Clientes</a
+            >
+            <a href="#cadastro" class="nav__link" data-view="cadastro"
+              >Cadastro</a
+            >
+          </nav>
+          <button
+            type="button"
+            id="theme-toggle"
+            class="theme-toggle"
+            aria-label="Alternar tema claro/escuro"
+            title="Alternar tema"
+          >
+            <span class="theme-toggle__icon theme-toggle__icon--sun">☀️</span>
+            <span class="theme-toggle__icon theme-toggle__icon--moon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ===================== VIEW: VER CLIENTES ===================== -->
+      <section id="clientes" class="view">
+        <div class="card">
+          <h2 class="card__title">Lista de Clientes</h2>
+          <div class="search">
+            <input
+              type="search"
+              id="search-view"
+              class="search__input"
+              placeholder="Pesquisar por nome, e-mail ou telefone..."
+              data-search-target="customers-view-list"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="list">
+            <div class="list__header">
+              <span>#</span>
+              <span>Nome</span>
+              <span>E-mail</span>
+              <span>Telefone</span>
+            </div>
+            <div class="list__body" id="customers-view-list">
+              <!-- Linhas renderizadas pelo acoes.js (renderCustomers) -->
+            </div>
+          </div>
+
+          <p id="customers-view-empty" class="empty hidden">
+            Nenhum cliente cadastrado.
+          </p>
+          <p class="empty hidden" data-search-empty="customers-view-list">
+            Nenhum cliente encontrado para a pesquisa.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================== VIEW: CADASTRO ===================== -->
+      <section id="cadastro" class="view">
+        <div class="card">
+          <h2 class="card__title" id="form-title">Cadastrar Cliente</h2>
+
+          <form id="customer-form" class="form" novalidate>
+            <input type="hidden" id="customer_id" name="customer_id" />
+
+            <div class="form__group">
+              <label for="customer_name">Nome</label>
+              <input
+                type="text"
+                id="customer_name"
+                name="customer_name"
+                placeholder="Nome completo"
+                required
+              />
+            </div>
+
+            <div class="form__group">
+              <label for="customer_email">E-mail</label>
+              <input
+                type="email"
+                id="customer_email"
+                name="customer_email"
+                placeholder="email@exemplo.com"
+                required
+              />
+            </div>
+
+            <div class="form__group">
+              <label for="customer_phone">Telefone</label>
+              <input
+                type="tel"
+                id="customer_phone"
+                name="customer_phone"
+                placeholder="(00) 00000-0000"
+                maxlength="15"
+                required
+              />
+            </div>
+
+            <div class="form__actions">
+              <button type="submit" id="btn-create" class="btn btn--primary">
+                Cadastrar
+              </button>
+              <button
+                type="submit"
+                id="btn-update"
+                class="btn btn--warning hidden"
+              >
+                Atualizar
+              </button>
+              <button type="button" id="btn-cancel" class="btn btn--secondary">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card__title">Clientes Cadastrados</h2>
+          <div class="search">
+            <input
+              type="search"
+              id="search-list"
+              class="search__input"
+              placeholder="Pesquisar por nome, e-mail ou telefone..."
+              data-search-target="customers-list"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="list list--actions">
+            <div class="list__header">
+              <span>#</span>
+              <span>Nome</span>
+              <span>E-mail</span>
+              <span>Telefone</span>
+              <span class="text-center">Ações</span>
+            </div>
+            <div class="list__body" id="customers-list">
+              <!-- Linhas renderizadas pelo acoes.js (renderCustomers) -->
+            </div>
+          </div>
+
+          <p id="customers-empty" class="empty hidden">
+            Nenhum cliente cadastrado.
+          </p>
+          <p class="empty hidden" data-search-empty="customers-list">
+            Nenhum cliente encontrado para a pesquisa.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Template de linha COM ações (lista do Cadastro) -->
+    <template id="customer-row-template">
+      <div class="list__row">
+        <span class="list__cell col-id" data-label="#"></span>
+        <span class="list__cell col-name" data-label="Nome"></span>
+        <span class="list__cell col-email" data-label="E-mail"></span>
+        <span class="list__cell col-phone" data-label="Telefone"></span>
+        <div class="list__cell actions">
+          <button
+            type="button"
+            class="btn btn--sm btn--info"
+            data-action="view"
+          >
+            Ver
+          </button>
+          <button
+            type="button"
+            class="btn btn--sm btn--warning"
+            data-action="edit"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="btn btn--sm btn--danger"
+            data-action="delete"
+          >
+            Deletar
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- Template de linha SEM ações (lista do Ver Clientes) -->
+    <template id="customer-view-row-template">
+      <div class="list__row">
+        <span class="list__cell col-id" data-label="#"></span>
+        <span class="list__cell col-name" data-label="Nome"></span>
+        <span class="list__cell col-email" data-label="E-mail"></span>
+        <span class="list__cell col-phone" data-label="Telefone"></span>
+      </div>
+    </template>
+
+    <!-- ===================== MODAL: VER CLIENTE ===================== -->
+    <div id="modal-view" class="modal" aria-hidden="true">
+      <div class="modal__overlay" data-close-modal></div>
+      <div
+        class="modal__content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-view-title"
+      >
+        <div class="modal__header">
+          <h3 id="modal-view-title">Dados do Cliente</h3>
+          <button
+            type="button"
+            class="modal__close"
+            data-close-modal
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="details">
+            <div class="details__item">
+              <span class="details__label">ID</span>
+              <span class="details__value" id="view-id">-</span>
+            </div>
+            <div class="details__item">
+              <span class="details__label">Nome</span>
+              <span class="details__value" id="view-name">-</span>
+            </div>
+            <div class="details__item">
+              <span class="details__label">E-mail</span>
+              <span class="details__value" id="view-email">-</span>
+            </div>
+            <div class="details__item">
+              <span class="details__label">Telefone</span>
+              <span class="details__value" id="view-phone">-</span>
+            </div>
+            <div class="details__item">
+              <span class="details__label">Criado em</span>
+              <span class="details__value" id="view-created">-</span>
+            </div>
+            <div class="details__item">
+              <span class="details__label">Atualizado em</span>
+              <span class="details__value" id="view-updated">-</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--secondary" data-close-modal>
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: DELETAR CLIENTE ===================== -->
+    <div id="modal-delete" class="modal" aria-hidden="true">
+      <div class="modal__overlay" data-close-modal></div>
+      <div
+        class="modal__content modal__content--sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-delete-title"
+      >
+        <div class="modal__header">
+          <h3 id="modal-delete-title">Confirmar exclusão</h3>
+          <button
+            type="button"
+            class="modal__close"
+            data-close-modal
+            aria-label="Fechar"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="modal__body">
+          <p>
+            Deseja realmente deletar o cliente
+            <strong id="delete-name"></strong>?
+          </p>
+          <p class="text-muted">Essa ação não poderá ser desfeita.</p>
+          <input type="hidden" id="delete-id" />
+        </div>
+        <div class="modal__footer">
+          <button
+            type="button"
+            id="btn-delete-cancel"
+            class="btn btn--secondary"
+            data-close-modal
+          >
+            Cancelar
+          </button>
+          <button type="button" id="btn-delete-confirm" class="btn btn--danger">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./assets/js/acoes.js"></script>
+  </body>
+</html>

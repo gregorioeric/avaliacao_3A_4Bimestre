@@ -1,0 +1,40 @@
+O que precisamos para desenvolver um 
+projeto fullstack com nodejs.
+
+Para o criamos um backende nodejs, precisamos inicializar 
+o projeto. Para isso, abriremos um terminal na 
+paste do projeto e digitaremos o comando:
+
+npm init -y
+
+Note que foi instalado dentro da pasta backend um
+arquivo chamado package.json
+
+Agora iremos instalar os seguintes pacotes ou dependencias.
+
+express
+mysql2
+cors
+bcrypt
+dotenv
+jsonwebtoken
+cookie-parser
+
+Para as dependencias de desenvolvimento:
+
+nodemon
+
+como instalar esses pacotes ou dependencias,
+iremos utilizar o comando que vem instaldo nodejs,
+o comando é o npm, exemplo abaixo,
+na linha de comando do prompt digitar:
+
+npm install e o nome do pacote ou pacotes, dependencia ou dependencias.
+
+Exemplo:
+npm install express mysql2 cors dotenv bcrypt jsonwebtoken cookie-parser
+
+Para dependencia ou dependencias de desenvolvimento 
+será o seguinte comando:
+
+npm install -D nodemon
